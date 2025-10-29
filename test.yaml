@@ -1,0 +1,15 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: curl-lowkey-vault-job
+  namespace: lowkey-vault
+spec:
+  template:
+    spec:
+      containers:
+      - name: curl-container
+        image: curlimages/curl
+        # Command to run. We use -v for verbose output in logs.
+        command: ["curl", "-v", "-k", "https://lowkey-vault-service.lowkey-vault.svc.cluster.local:8443/keys?api-version=7.6&maxresults=1", "--header", "Authorization: Bearer abcdef"]
+      restartPolicy: Never
+  backoffLimit: 1

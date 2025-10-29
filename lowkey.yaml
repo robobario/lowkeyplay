@@ -1,0 +1,55 @@
+# -------------------- Namespace -------------------- #
+# Creates a dedicated namespace for lowkey-vault resources.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lowkey-vault
+
+---
+
+# -------------------- Deployment -------------------- #
+# Manages the lowkey-vault pod, ensuring it is running.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lowkey-vault-deployment
+  namespace: lowkey-vault
+  labels:
+    app: lowkey-vault
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lowkey-vault
+  template:
+    metadata:
+      labels:
+        app: lowkey-vault
+    spec:
+      containers:
+        - name: lowkey-vault
+          image: nagyesta/lowkey-vault:4.1.0
+          ports:
+            - containerPort: 8443
+              name: https
+          env:
+            - name: LOWKEY_VAULT_ALIASES
+              value: "localhost=lowkey-vault-service.lowkey-vault.svc.cluster.local:8443"
+
+---
+
+# -------------------- Service -------------------- #
+# Exposes the deployment on a stable internal IP address.
+apiVersion: v1
+kind: Service
+metadata:
+  name: lowkey-vault-service
+  namespace: lowkey-vault
+spec:
+  type: ClusterIP
+  selector:
+    app: lowkey-vault
+  ports:
+    - protocol: TCP
+      port: 8443
+      targetPort: 8443
